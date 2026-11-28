@@ -209,3 +209,64 @@
     if (hedef) gtag("event", "conversion", { send_to: hedef, transport_type: "beacon" });
   }, true);
 })();
+
+/* ── Nöbetçi ekip penceresi ────────────────────────────────────────────
+   Sayfaya girer girmez DEĞİL: 4 sn sonra (kullanıcı istedi) ya da sayfanın üçte biri
+   kaydırılınca açılır (hangisi önce olursa). Bir kez göründükten sonra
+   12 saat, ziyaretçi arama / WhatsApp düğmesine bastıysa 24 saat çıkmaz.
+   Deneme: adresin sonuna ?np=1 → hemen açılır, bekleme kuralı sayılmaz. */
+(function () {
+  "use strict";
+  var np = document.getElementById("nobetci");
+  if (!np || !np.showModal) return;
+
+  var AN = "tessa_np", SAAT = 3600000;
+  function sustur(saat) {
+    try { localStorage.setItem(AN, String(Date.now() + saat * SAAT)); } catch (h) { /* gizli sekme */ }
+  }
+  function suskun() {
+    try { return Number(localStorage.getItem(AN) || 0) > Date.now(); } catch (h) { return false; }
+  }
+
+  function kapat() { if (np.open) np.close(); }
+  np.addEventListener("click", function (o) {
+    if (o.target === np || (o.target.closest && o.target.closest("[data-np-kapat]"))) kapat();
+  });
+
+  /* Arayan / yazan ziyaretçiye bir gün boyunca gösterme */
+  document.addEventListener("click", function (o) {
+    var a = o.target.closest && o.target.closest("a[href]");
+    if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (h.indexOf("tel:") === 0 || h.indexOf("wa.me/") > -1) {
+      sustur(24);
+      setTimeout(kapat, 400);
+    }
+  }, true);
+
+  var deneme = /[?&]np=1\b/.test(location.search);
+  if (!deneme && suskun()) return;
+
+  var acildi = false, sayac = null;
+  function ac() {
+    if (acildi) return;
+    /* Menü ya da başka bir kutu açıkken araya girme; biraz sonra yeniden dene */
+    if (document.querySelector("dialog[open]") || document.querySelector(".menu.acik")) {
+      sayac = setTimeout(ac, 4000);
+      return;
+    }
+    acildi = true;
+    clearTimeout(sayac);
+    window.removeEventListener("scroll", kaydi);
+    np.showModal();
+    if (!deneme) sustur(12);
+  }
+  function kaydi() {
+    var y = window.scrollY || window.pageYOffset;
+    var boy = document.documentElement.scrollHeight - window.innerHeight;
+    if (boy > 0 && y / boy > 0.33) ac();
+  }
+  if (deneme) { ac(); return; }
+  sayac = setTimeout(ac, 4000);
+  window.addEventListener("scroll", kaydi, { passive: true });
+})();

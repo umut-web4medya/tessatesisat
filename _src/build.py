@@ -430,7 +430,7 @@ Tıkanıklığın yerini kamerayla bulup sebebini ortadan kaldırıyoruz — İs
 {w4_imza()}
 </footer>
 {dock()}
-{kul_giris()}{ads_ayar()}<script src="{ic(surum("assets/js/app.js"))}" defer></script>{w4t_kod()}
+{nobetci_pencere()}{kul_giris()}{ads_ayar()}<script src="{ic(surum("assets/js/app.js"))}" defer></script>{w4t_kod()}
 </body>
 </html>
 """
@@ -1744,6 +1744,49 @@ def ads_ayar():
     return ("<script>window.TESSA_ADS=" +
             json.dumps({k: a.get(k, "") for k in ("etiket", "tel", "wa")}) +
             ";</script>\n")
+
+def nobetci_pencere():
+    """Açılır "nöbetçi ekip" penceresi (2026-11-29, kullanıcı örnek gösterip istedi).
+    ⚠️ Yalnız ONAYLI iddialar yazılır (data.ONAYLI): ortalama 30 dk ulaşım, aynı gün,
+       kırmadan/kameralı. ⛔ "garantili", "30 sn yanıt" gibi teyitsiz ifade EKLEME.
+    ⚠️ Renk marka mavisi — örnekteki turuncu kullanılmadı (kullanıcı turuncuyu reddetmişti).
+    Ne zaman açılacağına app.js karar verir (4 sn gecikmeli, 12 saatte bir; arayan kişiye 24 saat çıkmaz).
+    Deneme: adresin sonuna ?np=1 eklenince hemen açılır."""
+    from urllib.parse import quote
+    wa_mesaj = quote("Merhaba, tıkanıklık için fotoğraf göndermek istiyorum.")
+    ilce_say = len(D.ILCELER)
+    return f"""<dialog class="np" id="nobetci" aria-labelledby="np-b">
+<button class="np-kapat" type="button" data-np-kapat aria-label="Pencereyi kapat">{svg("kapat")}</button>
+<div class="np-ust">
+<span class="np-logo"><img src="{ic("images/logo-damla.webp")}"{img_olcu("images/logo-damla.webp")} alt="" loading="lazy" decoding="async"><i></i></span>
+<div class="np-bas">
+<span class="np-rozet"><i></i>7/24 Acil Servis</span>
+<h2 id="np-b" tabindex="-1" autofocus>İstanbul İçi <em>Nöbetçi Ekip</em></h2>
+</div>
+</div>
+<div class="np-govde">
+<p class="np-yz">Bulunduğunuz ilçeye en yakın mobil ekibimizi yönlendiriyoruz. Tıkanıklık, gider ve su kaçağı sorunlarında kırmadan, kameralı tespitle çalışıyoruz.</p>
+<ul class="np-sayi">
+<li><b>30 dk</b><span>ortalama ulaşım</span></li>
+<li><b>{ilce_say} ilçe</b><span>İstanbul geneli</span></li>
+<li><b>7/24</b><span>nöbetçi ekip</span></li>
+</ul>
+<ul class="np-cip">
+<li>{svg("onay")}Kırmadan, dökmeden</li>
+<li>{svg("onay")}Kameralı tespit</li>
+<li>{svg("onay")}Aynı gün servis</li>
+</ul>
+<a class="np-ara" href="tel:{S["tel_link"]}" data-w4="ara">
+<span class="np-ara-yv">{svg("tel")}</span>
+<span class="np-ara-yz"><small>Hemen Ara · 7/24</small><b>{e(S["tel_goster"])}</b></span>
+<span class="np-ara-ok">{svg("ok")}</span>
+</a>
+<a class="np-wa" href="https://wa.me/{S["wa"]}?text={wa_mesaj}" target="_blank" rel="noopener">{svg("wa")}WhatsApp'tan fotoğraf gönderin</a>
+<p class="np-alt"><i></i>Ekiplerimiz şu anda görevde</p>
+</div>
+</dialog>
+"""
+
 
 def kul_giris():
     """Menüdeki "Kullanıcı" → giriş kutusu. Şifre sitede TUTULMAZ; form doğrudan
