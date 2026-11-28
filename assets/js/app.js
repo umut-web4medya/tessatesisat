@@ -210,63 +210,86 @@
   }, true);
 })();
 
-/* ── Nöbetçi ekip penceresi ────────────────────────────────────────────
-   Sayfaya girer girmez DEĞİL: 4 sn sonra (kullanıcı istedi) ya da sayfanın üçte biri
-   kaydırılınca açılır (hangisi önce olursa). Bir kez göründükten sonra
-   12 saat, ziyaretçi arama / WhatsApp düğmesine bastıysa 24 saat çıkmaz.
-   Deneme: adresin sonuna ?np=1 → hemen açılır, bekleme kuralı sayılmaz. */
+/* ── WhatsApp sohbet penceresi ─────────────────────────────────────────
+   web4medya.com'daki düzenin aynısı (kullanıcı öyle istedi).
+   Girişten 4 sn sonra bildirim sesi + yüzen WhatsApp düğmesinde kırmızı "1".
+   Düğmeye basınca WhatsApp açılmaz; sohbet penceresi açılır, "yazıyor…"
+   ardından mesaj gelir. "Görüşme başlat" → wa.me (dönüşüm orada sayılır;
+   düğmenin href'i kaldırıldığı için düğmeye basmak dönüşüm sayılmaz).
+   Oturum durumu sessionStorage "tessa-sohbet": t0 ilk giriş, zil ses çaldı,
+   okundu pencere açıldı (rozet o oturumda bir daha gelmez).
+   Ses: tarayıcı, ziyaretçi sayfaya dokunmadan ses çaldırmaz → 4. sn'de
+   engellenirse ilk dokunuşta çalar. */
 (function () {
   "use strict";
-  var np = document.getElementById("nobetci");
-  if (!np || !np.showModal) return;
+  var dg = document.querySelector(".dock .d-wa"), sb = document.getElementById("sohbet");
+  if (!dg || !sb) return;
+  var rozet = dg.querySelector(".d-yeni"),
+      yaziyor = sb.querySelector(".sb-yaziyor"), mesaj = sb.querySelector(".sb-mesaj"),
+      saat = mesaj.querySelector("time"), git = sb.querySelector(".sb-git");
 
-  var AN = "tessa_np", SAAT = 3600000;
-  function sustur(saat) {
-    try { localStorage.setItem(AN, String(Date.now() + saat * SAAT)); } catch (h) { /* gizli sekme */ }
-  }
-  function suskun() {
-    try { return Number(localStorage.getItem(AN) || 0) > Date.now(); } catch (h) { return false; }
-  }
+  var AN = "tessa-sohbet", d = {};
+  try { d = JSON.parse(sessionStorage.getItem(AN) || "{}") || {}; } catch (h) { /* gizli sekme */ }
+  function yaz() { try { sessionStorage.setItem(AN, JSON.stringify(d)); } catch (h) { /* yok say */ } }
+  if (!d.t0) { d.t0 = Date.now(); yaz(); }
 
-  function kapat() { if (np.open) np.close(); }
-  np.addEventListener("click", function (o) {
-    if (o.target === np || (o.target.closest && o.target.closest("[data-np-kapat]"))) kapat();
+  var ses = null, bekleyen = false;
+  function cal() {
+    if (d.zil) return;
+    try {
+      if (!ses) { ses = new Audio(sb.getAttribute("data-ses")); ses.volume = 0.7; }
+      var s = ses.play();
+      if (s && s.then) s.then(function () { d.zil = 1; bekleyen = false; yaz(); }, function () { bekleyen = true; });
+    } catch (h) { bekleyen = true; }
+  }
+  function dokunus() { if (bekleyen) cal(); }
+  document.addEventListener("pointerdown", dokunus, true);
+  document.addEventListener("keydown", dokunus, true);
+
+  function bildir() {
+    if (d.okundu || sb.classList.contains("acik")) return;
+    if (rozet) rozet.hidden = false;
+    dg.setAttribute("aria-label", "WhatsApp: 1 yeni mesaj");
+    cal();
+  }
+  function simdi() {
+    var t = new Date();
+    return ("0" + t.getHours()).slice(-2) + ":" + ("0" + t.getMinutes()).slice(-2);
+  }
+  var geldi = false;
+  function ac() {
+    sb.hidden = false;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { sb.classList.add("acik"); }); });
+    if (rozet) rozet.hidden = true;
+    d.okundu = 1; yaz();
+    dg.setAttribute("aria-expanded", "true");
+    dg.setAttribute("aria-label", "WhatsApp sohbeti");
+    if (!geldi) {
+      yaziyor.hidden = false;
+      setTimeout(function () {
+        yaziyor.hidden = true; saat.textContent = simdi(); mesaj.hidden = false; geldi = true;
+      }, 1300);
+    }
+    setTimeout(function () { try { git.focus({ preventScroll: true }); } catch (h) { /* yok say */ } }, 350);
+  }
+  function kapat() {
+    sb.classList.remove("acik");
+    dg.setAttribute("aria-expanded", "false");
+    setTimeout(function () { if (!sb.classList.contains("acik")) sb.hidden = true; }, 280);
+  }
+  function degistir(o) { o.preventDefault(); if (sb.classList.contains("acik")) kapat(); else ac(); }
+
+  /* Düğme artık bağlantı değil: pencereyi açar */
+  dg.removeAttribute("href"); dg.removeAttribute("target"); dg.removeAttribute("rel");
+  dg.setAttribute("role", "button"); dg.setAttribute("tabindex", "0");
+  dg.setAttribute("aria-haspopup", "dialog"); dg.setAttribute("aria-expanded", "false");
+  dg.setAttribute("aria-label", "WhatsApp sohbeti");
+  dg.addEventListener("click", degistir);
+  dg.addEventListener("keydown", function (o) { if (o.key === "Enter" || o.key === " ") degistir(o); });
+  sb.querySelector(".sb-kapat").addEventListener("click", kapat);
+  document.addEventListener("keydown", function (o) {
+    if (o.key === "Escape" && sb.classList.contains("acik")) kapat();
   });
 
-  /* Arayan / yazan ziyaretçiye bir gün boyunca gösterme */
-  document.addEventListener("click", function (o) {
-    var a = o.target.closest && o.target.closest("a[href]");
-    if (!a) return;
-    var h = a.getAttribute("href") || "";
-    if (h.indexOf("tel:") === 0 || h.indexOf("wa.me/") > -1) {
-      sustur(24);
-      setTimeout(kapat, 400);
-    }
-  }, true);
-
-  var deneme = /[?&]np=1\b/.test(location.search);
-  if (!deneme && suskun()) return;
-
-  var acildi = false, sayac = null;
-  function ac() {
-    if (acildi) return;
-    /* Menü ya da başka bir kutu açıkken araya girme; biraz sonra yeniden dene */
-    if (document.querySelector("dialog[open]") || document.querySelector(".menu.acik")) {
-      sayac = setTimeout(ac, 4000);
-      return;
-    }
-    acildi = true;
-    clearTimeout(sayac);
-    window.removeEventListener("scroll", kaydi);
-    np.showModal();
-    if (!deneme) sustur(12);
-  }
-  function kaydi() {
-    var y = window.scrollY || window.pageYOffset;
-    var boy = document.documentElement.scrollHeight - window.innerHeight;
-    if (boy > 0 && y / boy > 0.33) ac();
-  }
-  if (deneme) { ac(); return; }
-  sayac = setTimeout(ac, 4000);
-  window.addEventListener("scroll", kaydi, { passive: true });
+  if (!d.okundu) setTimeout(bildir, Math.max(0, 4000 - (Date.now() - d.t0)));
 })();

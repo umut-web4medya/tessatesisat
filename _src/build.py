@@ -225,7 +225,8 @@ def dock():
       f'<a class="d-dg d-wa" href="https://wa.me/{S["wa"]}?text={wa_mesaj}" '
       f'target="_blank" rel="noopener">'
       f'<span class="d-yv">{svg("wa")}</span>'
-      f'<span class="d-yz"><b>WhatsApp</b><small>İletişim</small></span></a>'
+      f'<span class="d-yz"><b>WhatsApp</b><small>İletişim</small></span>'
+      '<span class="d-yeni" hidden aria-hidden="true">1</span></a>'
       '</div>')
 
 
@@ -311,7 +312,7 @@ def head(baslik, aciklama, yol, sema="", tur="website"):
 # ── Üst başlık ──────────────────────────────────────────────────────────────
 def ust_header(aktif=""):
     ogeler = [("", "Ana Sayfa", "anasayfa"), ("hakkimizda/", "Hakkımızda", "hakkimizda")]
-    son = [(FIYAT_YOL, "Fiyatlar", "fiyatlar"),
+    son = ([(FIYAT_YOL, "Fiyatlar", "fiyatlar")] if FIYAT_ACIK else []) + [
            ("bolgeler/", "Bölgeler", "bolgeler"), ("iletisim/", "İletişim", "iletisim")]
 
     def bag(yol, ad, anahtar):
@@ -331,9 +332,7 @@ def ust_header(aktif=""):
 {bag(*ogeler[1])}
 <div class="acilir"><button type="button" aria-expanded="false">Hizmetler{svg("ok")}</button>
 <div class="acilir-liste">{acilir}</div></div>
-{bag(*son[0])}
-{bag(*son[1])}
-{bag(*son[2])}
+{chr(10).join(bag(*x) for x in son)}
 <button class="mn-kul" type="button" data-kul-ac aria-haspopup="dialog">Kullanıcı</button>
 </nav>
 <div class="ust-sag">
@@ -384,7 +383,7 @@ def w4_imza():
 # ── Alt bilgi ───────────────────────────────────────────────────────────────
 def alt_bilgi():
     menu_bag = [("", "Ana Sayfa"), ("hakkimizda/", "Hakkımızda"), ("hizmetler/", "Hizmetlerimiz"),
-                (FIYAT_YOL, "Fiyat Listesi"),
+                *([(FIYAT_YOL, "Fiyat Listesi")] if FIYAT_ACIK else []),
                 ("bolgeler/", "Hizmet Bölgeleri"), ("iletisim/", "İletişim"),
                 ("gizlilik-politikasi/", "Gizlilik Politikası"), ("kullanim-sartlari/", "Kullanım Şartları")]
     hiz_bag = [(hizmet_yolu(HIZMET[s]), HIZMET[s]["ad"]) for s in D.MENU_HIZMET[:6]]
@@ -430,7 +429,7 @@ Tıkanıklığın yerini kamerayla bulup sebebini ortadan kaldırıyoruz — İs
 {w4_imza()}
 </footer>
 {dock()}
-{nobetci_pencere()}{kul_giris()}{ads_ayar()}<script src="{ic(surum("assets/js/app.js"))}" defer></script>{w4t_kod()}
+{sohbet()}{kul_giris()}{ads_ayar()}<script src="{ic(surum("assets/js/app.js"))}" defer></script>{w4t_kod()}
 </body>
 </html>
 """
@@ -1137,7 +1136,8 @@ def hizmet_sayfasi(h):
                        + ", ".join(f"<b>{e(x)}</b>" for x in h["es"]) + "."))
     if h["slug"] in D.HIZMET_GOVDE:
         govde.append(blok_yaz(D.HIZMET_GOVDE[h["slug"]]))
-    govde.append(f'<h2>{e(h["ad"])} Ücreti</h2>' + fiyat_cagri(h["slug"]))
+    if FIYAT_ACIK:
+        govde.append(f'<h2>{e(h["ad"])} Ücreti</h2>' + fiyat_cagri(h["slug"]))
     govde.append(hizmet_ilce_agi(h))
     digerleri = [x for x in D.HIZMETLER if x["slug"] != h["slug"]][:8]
     govde.append('<h2>Diğer Hizmetlerimiz</h2><ul class="cipler">'
@@ -1246,6 +1246,29 @@ def rehber_sayfasi(r):
 #    (ilçe ağacında verilen kararla aynı gerekçe).
 # ⛔ Rakamlar YALNIZCA data.FIYAT_KALEM / FIYAT_TABLO'dan gelir.
 FIYAT_YOL = D.FIYAT["slug"] + "/"
+# data.FIYAT_GOSTER kapalıyken fiyatla ilgili HİÇBİR şey basılmaz (aşağıdaki işlevler boş döner).
+FIYAT_ACIK = getattr(D, "FIYAT_GOSTER", True)
+
+def fiyat_yonlendirme():
+    """Fiyat sayfası kaldırıldığında eski adreste duran boş sayfa: anasayfaya yönlendirir.
+    ⚠️ GitHub Pages'te sunucu yönlendirmesi yok; reklamların ve Google'daki eski
+       bağlantıların 404'e düşmemesi için bu sayfa şart. noindex → dizinden düşer."""
+    return f"""<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(S["marka"])}</title>
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="{e(ALAN)}/">
+<meta http-equiv="refresh" content="0;url={ic()}">
+</head>
+<body>
+<p><a href="{ic()}">{e(S["marka"])} ana sayfasına gidin</a></p>
+<script>location.replace("{ic()}");</script>
+</body>
+</html>
+"""
 
 def fiyat_gorseli():
     """Kullanıcının 2026-09-18'de yüklediği fiyat listesi infografiği (784×1162).
@@ -1365,6 +1388,8 @@ def fiyat_semasi():
 
 def fiyat_serit():
     """Anasayfa fiyat şeridi — rakamlar FIYAT_KALEM'den."""
+    if not FIYAT_ACIK:
+        return ""
     ogeler = "".join(
       f'<a class="fs-k" href="{ic(FIYAT_YOL)}">'
       f'<span class="ikon-yv">{svg(k["ikon"])}</span>'
@@ -1384,6 +1409,8 @@ sayfamıza bakın.</p>
 def fiyat_cagri(hizmet_slug=None):
     """Fiyat sayfasına iç link. Hizmetin kendi bandı varsa rakamı da gösterir.
     ⛔ Rakam elle yazılmaz — FIYAT_KALEM'den okunur."""
+    if not FIYAT_ACIK:
+        return ""
     k = next((x for x in D.FIYAT_KALEM if x["hizmet"] == hizmet_slug), None)
     if k:
         return (f'<div class="kutu kutu-fiyat"><p><b>{e(k["ad"])} fiyat aralığı: '
@@ -1745,46 +1772,32 @@ def ads_ayar():
             json.dumps({k: a.get(k, "") for k in ("etiket", "tel", "wa")}) +
             ";</script>\n")
 
-def nobetci_pencere():
-    """Açılır "nöbetçi ekip" penceresi (2026-11-29, kullanıcı örnek gösterip istedi).
-    ⚠️ Yalnız ONAYLI iddialar yazılır (data.ONAYLI): ortalama 30 dk ulaşım, aynı gün,
-       kırmadan/kameralı. ⛔ "garantili", "30 sn yanıt" gibi teyitsiz ifade EKLEME.
-    ⚠️ Renk marka mavisi — örnekteki turuncu kullanılmadı (kullanıcı turuncuyu reddetmişti).
-    Ne zaman açılacağına app.js karar verir (4 sn gecikmeli, 12 saatte bir; arayan kişiye 24 saat çıkmaz).
-    Deneme: adresin sonuna ?np=1 eklenince hemen açılır."""
+def sohbet():
+    """WhatsApp sohbet penceresi (2026-11-29) — web4medya.com'daki düzenin aynısı.
+    Kullanıcı önce açılır pencere (popup) istedi, yayına alındıktan sonra "popup olmasın,
+    web4medya'daki gibi WhatsApp'tan mesaj gelir gibi olsun" dedi. ⛔ Popup'ı geri getirme.
+    Akış (app.js): girişten 4 sn sonra bildirim sesi + WhatsApp düğmesinde kırmızı "1".
+      Düğmeye basınca WhatsApp AÇILMAZ; bu küçük pencere açılır, "yazıyor…" ardından mesaj gelir.
+      "Görüşme başlat" → wa.me. Reklam dönüşümü bu düğmede sayılır.
+    JS yoksa: yüzen WhatsApp düğmesi eskisi gibi doğrudan wa.me bağlantısıdır.
+    ⚠️ Mesaj metni kullanıcının; değiştirmeden önce sor."""
     from urllib.parse import quote
-    wa_mesaj = quote("Merhaba, tıkanıklık için fotoğraf göndermek istiyorum.")
-    ilce_say = len(D.ILCELER)
-    return f"""<dialog class="np" id="nobetci" aria-labelledby="np-b">
-<button class="np-kapat" type="button" data-np-kapat aria-label="Pencereyi kapat">{svg("kapat")}</button>
-<div class="np-ust">
-<span class="np-logo"><img src="{ic("images/logo-damla.webp")}"{img_olcu("images/logo-damla.webp")} alt="" loading="lazy" decoding="async"><i></i></span>
-<div class="np-bas">
-<span class="np-rozet"><i></i>7/24 Acil Servis</span>
-<h2 id="np-b" tabindex="-1" autofocus>İstanbul İçi <em>Nöbetçi Ekip</em></h2>
+    mesaj = "Su tesisat ve tıkanıklık açma ekibimiz şu an müsait. Hemen randevu alın."
+    wa_mesaj = quote("Merhaba, randevu almak istiyorum.")
+    return f"""<div class="sb" id="sohbet" role="dialog" aria-label="{e(S["marka"])} WhatsApp" data-ses="{ic("assets/sounds/bildirim.mp3")}" hidden>
+<div class="sb-ust">
+<span class="sb-logo"><img src="{ic("images/logo-damla.webp")}"{img_olcu("images/logo-damla.webp")} alt="" loading="lazy" decoding="async"></span>
+<div class="sb-kim"><b>Tessa Tesisat</b><span>Müsait</span></div>
+<button class="sb-kapat" type="button" aria-label="Kapat">{svg("kapat")}</button>
+</div>
+<div class="sb-govde" aria-live="polite">
+<div class="sb-yaziyor" hidden aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="sb-mesaj" hidden>{e(mesaj)}<time></time></div>
+</div>
+<div class="sb-alt">
+<a class="sb-git" href="https://wa.me/{S["wa"]}?text={wa_mesaj}" target="_blank" rel="noopener">{svg("wa")}Görüşme başlat</a>
 </div>
 </div>
-<div class="np-govde">
-<p class="np-yz">Bulunduğunuz ilçeye en yakın mobil ekibimizi yönlendiriyoruz. Tıkanıklık, gider ve su kaçağı sorunlarında kırmadan, kameralı tespitle çalışıyoruz.</p>
-<ul class="np-sayi">
-<li><b>30 dk</b><span>ortalama ulaşım</span></li>
-<li><b>{ilce_say} ilçe</b><span>İstanbul geneli</span></li>
-<li><b>7/24</b><span>nöbetçi ekip</span></li>
-</ul>
-<ul class="np-cip">
-<li>{svg("onay")}Kırmadan, dökmeden</li>
-<li>{svg("onay")}Kameralı tespit</li>
-<li>{svg("onay")}Aynı gün servis</li>
-</ul>
-<a class="np-ara" href="tel:{S["tel_link"]}" data-w4="ara">
-<span class="np-ara-yv">{svg("tel")}</span>
-<span class="np-ara-yz"><small>Hemen Ara · 7/24</small><b>{e(S["tel_goster"])}</b></span>
-<span class="np-ara-ok">{svg("ok")}</span>
-</a>
-<a class="np-wa" href="https://wa.me/{S["wa"]}?text={wa_mesaj}" target="_blank" rel="noopener">{svg("wa")}WhatsApp'tan fotoğraf gönderin</a>
-<p class="np-alt"><i></i>Ekiplerimiz şu anda görevde</p>
-</div>
-</dialog>
 """
 
 
@@ -1844,8 +1857,9 @@ def main():
         is_listesi.append((r["slug"] + "/", (lambda x: lambda: rehber_sayfasi(x))(r), "0.8"))
     for i in D.ILCELER:
         is_listesi.append((ilce_yolu(i), (lambda x: lambda: ilce_sayfasi(x))(i), "0.8"))
+    if FIYAT_ACIK:
+        is_listesi.append((FIYAT_YOL, fiyat_sayfasi, "0.9"))
     is_listesi += [
-      (FIYAT_YOL, fiyat_sayfasi, "0.9"),
       ("hizmetler/", hizmetler_sayfasi, "0.7"),
       ("bolgeler/", bolgeler_sayfasi, "0.7"),
       ("hakkimizda/", hakkimizda_sayfasi, "0.6"),
@@ -1884,6 +1898,9 @@ def main():
         dosya, n = sayfa_yaz(yol, uretici)
         sayfalar.append((yol, oncelik))
         toplam += n
+
+    if not FIYAT_ACIK:   # site haritasına GİRMEZ (sayfalar listesine eklenmiyor)
+        sayfa_yaz(FIYAT_YOL, fiyat_yonlendirme)
 
     dosya, n = sayfa_yaz("404.html", hata404)
     toplam += n

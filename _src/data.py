@@ -648,6 +648,14 @@ ANA_ANCHOR = [
 # ⚠️ Hedef kelimeler (kullanıcı verdi): tıkanıklık açma fiyatları · gider açma
 #    fiyatları · tıkanıklık açma ücreti · gider açma ücreti. Dördü de TEK
 #    sayfada toplanıyor — ayrı "ücret" sayfası açmak kannibalizasyon olurdu.
+# ⛔ 2026-11-29: kullanıcı "fiyatlar listesini de kaldır" dedi → FIYAT_GOSTER = False.
+#    Kapalıyken: menüdeki "Fiyatlar", alt bilgideki "Fiyat Listesi", anasayfa fiyat
+#    şeridi, hizmet/ilçe sayfalarındaki fiyat kutuları ve fiyat sayfasının kendisi
+#    BASILMAZ; eski adres anasayfaya yönlendiren boş bir sayfa olur (reklam ve
+#    Google bağlantıları 404'e düşmesin diye). Aşağıdaki veriler silinmedi;
+#    geri açmak için True yapıp build.py çalıştırmak yeter. ⛔ Sormadan açma.
+FIYAT_GOSTER = False
+
 FIYAT = {
     "slug":  "tikaniklik-acma-fiyatlari",
     "ad":    "Tıkanıklık Açma Fiyatları",

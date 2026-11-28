@@ -11,6 +11,10 @@ hata, uyari = [], []
 sayfalar = [y for y in glob.glob(os.path.join(KOK, "**", "index.html"), recursive=True)
             if "_src" not in y] + [os.path.join(KOK, "404.html")]
 
+# Yönlendirme sayfaları (ör. kaldırılan fiyat sayfası) içerik sayfası değil: denetlenmez.
+sayfalar = [y for y in sayfalar
+            if 'http-equiv="refresh"' not in open(y, encoding="utf-8").read(600)]
+
 def goreli(y):
     return os.path.relpath(y, KOK)
 
