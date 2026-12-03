@@ -74,12 +74,10 @@ for y in sayfalar:
         for m in re.findall(r'(?:href|src)="(/[^/][^"]*)"', s):
             hata.append(f"{g}: kök-göreli yol → {m}")
 
-    # Web4Medya imzası: bağlantı YALNIZ marka adını sarmalı
+    # Web4Medya imzası: rozetin tamamı tek bağlantı (kullanıcı kararı 2026-12-03)
     if "w4-bag" in s:
-        if s.count('class="w4-ad"') != 1:
-            hata.append(f"{g}: imzada w4-ad sayısı 1 değil")
-        if re.search(r'<a[^>]*class="w4-bag"', s):
-            hata.append(f"{g}: rozetin tamamı <a> yapılmış (link şeması riski)")
+        if len(re.findall(r'<a class="w4-bag" href="https://www\.web4medya\.com/"', s)) != 1:
+            hata.append(f"{g}: imza bağlantısı (a.w4-bag → web4medya.com) 1 değil")
     else:
         hata.append(f"{g}: Web4Medya imzası yok")
 

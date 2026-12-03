@@ -370,15 +370,15 @@ def ldj_yaz(nesne):
 
 # ── Web4Medya imzası ────────────────────────────────────────────────────────
 def w4_imza():
-    """⚠️ Bağlantı YALNIZCA marka adını sarar; "Web Tasarım:" etiketi <a>'nın
-    DIŞINDA kalır. Rozetin tamamı bağlantı olsaydı 60 sayfadan çıkan anahtar
-    kelimeli tasarımcı linki Google'ın link şeması tarifine girerdi.
-    ⛔ Rozeti <a> yapma, geri çevirme ([[reference_w4_tasarim_imzasi]])."""
-    return ('<div class="w4"><span class="w4-bag">'
+    """Rozetin tamamı bağlantı: "Web Tasarım ve Reklam: Web4Medya".
+    Eskiden yalnız marka adı linkti (link şeması çekincesi); kullanıcı
+    2026-12-03'te cümlenin tamamının tıklanabilir olmasını istedi."""
+    # 2026-12-03: kullanıcı kararı — cümlenin TAMAMI tıklanabilir (rozet = <a>).
+    return ('<div class="w4"><a class="w4-bag" href="https://www.web4medya.com/" '
+            'target="_blank" rel="noopener">'
             '<span class="w4-etiket">Web Tasarım ve Reklam:</span>'
-            '<a class="w4-ad" href="https://www.web4medya.com/" target="_blank" '
-            'rel="noopener">Web<span class="w4-d">4</span>Medya</a>'
-            '</span></div>')
+            '<span class="w4-ad">Web<span class="w4-d">4</span>Medya</span>'
+            '</a></div>')
 
 # ── Alt bilgi ───────────────────────────────────────────────────────────────
 def alt_bilgi():

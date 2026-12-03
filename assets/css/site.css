@@ -641,11 +641,11 @@ small{font-size:.86em}
 .ft p{font-size:.95rem;line-height:1.75}
 .ft ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
 .ft li{margin:0}
-/* ⚠️ :not(.w4-ad) — imza bağlantısını bu kuralın rengi ele geçirmesin
+/* ⚠️ :not(.w4-bag) — imza bağlantısını bu kuralın rengi ele geçirmesin
    ([[reference_w4_tasarim_imzasi]]'da yanimdaevdesaglik'te yaşandı) */
-.ft a:not(.dg):not(.w4-ad){color:#B3C9DD;text-decoration:none;font-size:.95rem;
+.ft a:not(.dg):not(.w4-bag){color:#B3C9DD;text-decoration:none;font-size:.95rem;
   display:inline-flex;align-items:center;gap:9px;transition:color var(--gecis)}
-.ft a:not(.dg):not(.w4-ad):hover{color:var(--mavi-ac)}
+.ft a:not(.dg):not(.w4-bag):hover{color:var(--mavi-ac)}
 .ft li>a::before{content:"";width:5px;height:5px;flex:0 0 auto;
   border-right:1.5px solid var(--mavi);border-top:1.5px solid var(--mavi);
   transform:rotate(45deg)}
@@ -665,9 +665,7 @@ small{font-size:.86em}
 .ft-alt a{color:#7E9AB4}
 
 /* ── Web4Medya imzası ────────────────────────────────────────────────────── */
-/* ⚠️ Bağlantı YALNIZ marka adını sarar; "Web Tasarım:" etiketi <a>'nın DIŞINDA.
-      Rozetin tamamı link olsaydı 63 sayfadan çıkan anahtar kelimeli tasarımcı
-      linki link şeması tarifine girerdi. ⛔ Rozeti <a> yapma. */
+/* 2026-12-03: kullanıcı kararıyla rozetin TAMAMI bağlantı (a.w4-bag). */
 .w4{padding:0 0 28px;display:flex;justify-content:center;position:relative}
 .w4::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);
   width:min(260px,60%);height:1px;
@@ -678,7 +676,7 @@ small{font-size:.86em}
 @property --w4-aci{syntax:"<angle>";initial-value:0deg;inherits:false}
 .w4-bag{display:inline-flex;align-items:center;gap:9px;padding:11px 22px;border-radius:999px;
   background:linear-gradient(180deg,rgba(77,144,255,.16),rgba(255,255,255,.04));
-  border:1px solid rgba(255,255,255,.1);font-size:.9rem;
+  border:1px solid rgba(255,255,255,.1);font-size:.9rem;text-decoration:none;cursor:pointer;
   transition:transform var(--gecis);position:relative;overflow:hidden;isolation:isolate;
   animation:w4-hale 3.2s ease-in-out infinite}
 .w4-bag::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;z-index:-1;
@@ -690,8 +688,8 @@ small{font-size:.86em}
   background:linear-gradient(105deg,transparent,rgba(255,255,255,.3) 50%,transparent);
   transform:translateX(-130%) skewX(-12deg);animation:w4-parla 3.6s ease-in-out infinite;
   pointer-events:none}
-.w4:has(.w4-ad:hover) .w4-bag{transform:translateY(-2px)}
-.w4:has(.w4-ad:hover) .w4-bag::before,.w4:has(.w4-ad:hover) .w4-bag::after{animation-duration:1.4s}
+.w4-bag:hover{transform:translateY(-2px)}
+.w4-bag:hover::before,.w4-bag:hover::after{animation-duration:1.4s}
 @keyframes w4-don{to{--w4-aci:360deg}}
 @keyframes w4-parla{0%,45%{transform:translateX(-130%) skewX(-12deg)}
   85%,100%{transform:translateX(330%) skewX(-12deg)}}
@@ -705,7 +703,7 @@ small{font-size:.86em}
 .w4-ad .w4-d{color:#4D90FF;animation:w4-dort 3.2s ease-in-out infinite}
 .w4-ad::after{content:"";position:absolute;left:0;right:100%;bottom:-3px;height:1px;
   background:#4D90FF;transition:right var(--gecis)}
-.w4-ad:hover::after{right:0}
+.w4-bag:hover .w4-ad::after{right:0}
 @media (prefers-reduced-motion:reduce){
   .w4-bag,.w4-bag::before,.w4-bag::after,.w4-ad .w4-d{animation:none}
   .w4-bag{box-shadow:0 0 18px rgba(77,144,255,.4)}
