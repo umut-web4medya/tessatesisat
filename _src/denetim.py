@@ -75,9 +75,9 @@ for y in sayfalar:
             hata.append(f"{g}: kök-göreli yol → {m}")
 
     # Web4Medya imzası: rozetin tamamı tek bağlantı (kullanıcı kararı 2026-12-03)
-    if "w4-bag" in s:
-        if len(re.findall(r'<a class="w4-bag" href="https://www\.web4medya\.com/"', s)) != 1:
-            hata.append(f"{g}: imza bağlantısı (a.w4-bag → web4medya.com) 1 değil")
+    if "w4i-bag" in s:
+        if len(re.findall(r'<a class="w4i-bag" href="https://www\.web4medya\.com/"', s)) != 1:
+            hata.append(f"{g}: imza bağlantısı (a.w4i-bag → web4medya.com) 1 değil")
     else:
         hata.append(f"{g}: Web4Medya imzası yok")
 

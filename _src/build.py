@@ -9,6 +9,7 @@ tessatesisat.online üreticisi.
 Denetim:     python3 _src/denetim.py   (commit ÖNCESİ çalıştır, hatada 1 döner)
 """
 import os, sys, html, hashlib, collections, json, re
+from w4_imza import imza_ic as _w4_ic  # Web4Medya imzası tek kaynak
 
 KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -373,12 +374,8 @@ def w4_imza():
     """Rozetin tamamı bağlantı: "Web Tasarım ve Reklam: Web4Medya".
     Eskiden yalnız marka adı linkti (link şeması çekincesi); kullanıcı
     2026-12-03'te cümlenin tamamının tıklanabilir olmasını istedi."""
-    # 2026-12-03: kullanıcı kararı — cümlenin TAMAMI tıklanabilir (rozet = <a>).
-    return ('<div class="w4"><a class="w4-bag" href="https://www.web4medya.com/" '
-            'target="_blank" rel="noopener">'
-            '<span class="w4-etiket">Web Tasarım ve Reklam:</span>'
-            '<span class="w4-ad">Web<span class="w4-d">4</span>Medya</span>'
-            '</a></div>')
+    # Ortak modül (_src/w4_imza.py): beyaz zemin, Google renkli dönen ışık.
+    return '<div class="w4">' + _w4_ic() + '</div>'
 
 # ── Alt bilgi ───────────────────────────────────────────────────────────────
 def alt_bilgi():
