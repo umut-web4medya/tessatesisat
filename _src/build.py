@@ -375,7 +375,7 @@ def w4_imza():
     kelimeli tasarımcı linki Google'ın link şeması tarifine girerdi.
     ⛔ Rozeti <a> yapma, geri çevirme ([[reference_w4_tasarim_imzasi]])."""
     return ('<div class="w4"><span class="w4-bag">'
-            '<span class="w4-etiket">Web Tasarım:</span>'
+            '<span class="w4-etiket">Web Tasarım ve Reklam:</span>'
             '<a class="w4-ad" href="https://www.web4medya.com/" target="_blank" '
             'rel="noopener">Web<span class="w4-d">4</span>Medya</a>'
             '</span></div>')
